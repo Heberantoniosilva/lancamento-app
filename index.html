@@ -1,9 +1,600 @@
-let wv = new WebView();
-const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,sans-serif;background:#F0F4F8}.hdr{background:#1F3864;padding:52px 20px 18px;display:flex;align-items:center;justify-content:space-between}.hdr h1{color:#fff;font-size:21px;font-weight:700}.ubtn{background:rgba(255,255,255,0.18);color:#fff;border-radius:20px;padding:7px 15px;font-size:13px;font-weight:600;border:none}.card{margin:14px 16px;background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 14px rgba(31,56,100,0.09);display:flex;flex-direction:column;gap:14px}.lbl{font-size:10px;font-weight:700;color:#8899AA;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;display:block}input{background:#F0F4F8;border:2px solid #D1DCE8;border-radius:11px;padding:12px 14px;font-size:16px;color:#1a1a2e;font-family:inherit;outline:none;width:100%}.vinput{font-size:24px;font-weight:700;color:#C0392B;text-align:center}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rbtn{padding:13px;border-radius:11px;border:2px solid #D1DCE8;background:#F0F4F8;font-size:14px;font-weight:600;color:#8899AA;text-align:center;width:100%}.rbtn.on{background:#1F3864;border-color:#1F3864;color:#fff}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.kbtn{padding:9px 4px;border-radius:11px;border:2px solid #D1DCE8;background:#F0F4F8;font-size:10px;font-weight:600;color:#8899AA;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}.em{font-size:19px}.kbtn.on{border-color:#2E5FA3;background:#DEEAF1;color:#1F3864}.sbtn{margin:4px 16px 8px;background:linear-gradient(135deg,#1E8449,#16a34a);color:#fff;border:none;border-radius:15px;padding:17px;font-size:17px;font-weight:700;width:calc(100% - 32px);font-family:inherit}.toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%) translateY(90px);background:#1F3864;color:#fff;padding:13px 22px;border-radius:22px;font-size:14px;font-weight:600;transition:transform .28s,opacity .28s;opacity:0;z-index:999}.toast.show{transform:translateX(-50%) translateY(0);opacity:1}.hbox{margin:0 16px 20px;background:#fff;border-radius:14px;overflow:hidden;display:none}.hhdr{padding:10px 14px;background:#F0F4F8;font-size:10px;font-weight:700;color:#8899AA;text-transform:uppercase;display:flex;justify-content:space-between}.hhdr button{font-size:11px;color:#C0392B;background:none;border:none;font-weight:600}.hitem{padding:10px 14px;border-top:1px solid #D1DCE8;display:flex;justify-content:space-between}.dn{font-size:13px;font-weight:500}.dc{font-size:11px;color:#8899AA}.dv{color:#C0392B;font-weight:700;font-size:13px}</style></head><body><div class="hdr"><h1>💰 Lançar Despesa</h1><button class="ubtn" id="ubtn" onclick="trocaU()">👤 Heber</button></div><div class="card"><div><span class="lbl">📝 Descrição</span><input type="text" id="desc" placeholder="Ex: Supermercado Reis" autocomplete="off"></div><div><span class="lbl">💵 Valor (R$)</span><input type="number" id="val" class="vinput" placeholder="0,00" step="0.01" min="0" inputmode="decimal"></div><div><span class="lbl">💳 Conta</span><div class="row2"><button class="rbtn on" id="bC" onclick="sCt('Cartão de Crédito')">💳 Cartão</button><button class="rbtn" id="bD" onclick="sCt('Conta Corrente')">💵 Dinheiro</button></div></div><div><span class="lbl">🏷️ Categoria</span><div class="grid3"><button class="kbtn on" onclick="sK(this,'Alimentação')"><span class="em">🛒</span>Alimentação</button><button class="kbtn" onclick="sK(this,'Saúde')"><span class="em">💊</span>Saúde</button><button class="kbtn" onclick="sK(this,'Transporte')"><span class="em">🚗</span>Transporte</button><button class="kbtn" onclick="sK(this,'Moradia')"><span class="em">🏠</span>Moradia</button><button class="kbtn" onclick="sK(this,'Lazer')"><span class="em">🎬</span>Lazer</button><button class="kbtn" onclick="sK(this,'Pensão Al.')"><span class="em">👨‍👧</span>Pensão</button><button class="kbtn" onclick="sK(this,'Despesas Pessoais')"><span class="em">🛍️</span>Pessoais</button><button class="kbtn" onclick="sK(this,'Diversos')"><span class="em">📌</span>Diversos</button><button class="kbtn" onclick="sK(this,'Outros')"><span class="em">📂</span>Outros</button></div></div></div><button class="sbtn" onclick="salvar()">✅ Salvar Lançamento</button><div class="hbox" id="hbox"><div class="hhdr"><span>Hoje</span><button onclick="limpar()">Limpar</button></div><div id="hl"></div></div><div class="toast" id="toast"></div><script>var u=localStorage.getItem('usr')||'Heber',ct='Cartão de Crédito',ck='Alimentação';document.getElementById('ubtn').textContent='👤 '+u;function trocaU(){u=u==='Heber'?'Josiane':'Heber';localStorage.setItem('usr',u);document.getElementById('ubtn').textContent='👤 '+u;tk('Usuário: '+u)}function sCt(v){ct=v;document.getElementById('bC').className='rbtn'+(v==='Cartão de Crédito'?' on':'');document.getElementById('bD').className='rbtn'+(v==='Conta Corrente'?' on':'')}function sK(b,v){ck=v;document.querySelectorAll('.kbtn').forEach(function(x){x.className='kbtn'});b.className='kbtn on'}function pd(n){return n<10?'0'+n:''+n}function salvar(){var d=document.getElementById('desc').value.trim();var v=parseFloat(document.getElementById('val').value);if(!d){tk('⚠️ Informe a descrição');return}if(!v||v<=0){tk('⚠️ Informe o valor');return}var now=new Date();var dt=pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();var item={dt:dt,d:d,cat:ck,v:-Math.abs(v),conta:ct,u:u};var h=JSON.parse(localStorage.getItem('hist')||'[]');h.unshift(item);localStorage.setItem('hist',JSON.stringify(h));var csv='Data,Descrição,Categoria,Valor (R$),Tipo,Fixo/Variável,Conta,Usuário\n'+h.map(function(x){return[x.dt,'"'+x.d+'"',x.cat,x.v,'Despesa','Variável',x.conta,x.u].join(',')}).join('\n');localStorage.setItem('csv',csv);tk('✅ '+d+' R$ '+v.toFixed(2));aH();lF()}function aH(){var h=JSON.parse(localStorage.getItem('hist')||'[]');var box=document.getElementById('hbox');if(!h.length){box.style.display='none';return}var now=new Date();var hj=pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();var dh=h.filter(function(x){return x.dt===hj});if(!dh.length){box.style.display='none';return}box.style.display='block';document.getElementById('hl').innerHTML=dh.slice(0,5).map(function(x){return'<div class="hitem"><div><div class="dn">'+x.d+'</div><div class="dc">'+x.cat+' '+(x.conta==='Cartão de Crédito'?'💳':'💵')+' '+x.u+'</div></div><div class="dv">R$ '+Math.abs(x.v).toFixed(2)+'</div></div>'}).join('')}function limpar(){localStorage.removeItem('hist');localStorage.removeItem('csv');document.getElementById('hbox').style.display='none';tk('Limpo')}function lF(){document.getElementById('desc').value='';document.getElementById('val').value='';sCt('Cartão de Crédito');document.querySelectorAll('.kbtn').forEach(function(x){x.className='kbtn'});document.querySelectorAll('.kbtn')[0].className='kbtn on';ck='Alimentação'}function tk(m){var t=document.getElementById('toast');t.textContent=m;t.className='toast show';setTimeout(function(){t.className='toast'},2800)}aH();</script></body></html>`;
-await wv.loadHTML(html);
-await wv.present(false);
-EOFcat > ~/Desktop/LancarDespesa.js << 'EOF'
-let wv = new WebView();
-const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,sans-serif;background:#F0F4F8}.hdr{background:#1F3864;padding:52px 20px 18px;display:flex;align-items:center;justify-content:space-between}.hdr h1{color:#fff;font-size:21px;font-weight:700}.ubtn{background:rgba(255,255,255,0.18);color:#fff;border-radius:20px;padding:7px 15px;font-size:13px;font-weight:600;border:none}.card{margin:14px 16px;background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 14px rgba(31,56,100,0.09);display:flex;flex-direction:column;gap:14px}.lbl{font-size:10px;font-weight:700;color:#8899AA;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:5px;display:block}input{background:#F0F4F8;border:2px solid #D1DCE8;border-radius:11px;padding:12px 14px;font-size:16px;color:#1a1a2e;font-family:inherit;outline:none;width:100%}.vinput{font-size:24px;font-weight:700;color:#C0392B;text-align:center}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rbtn{padding:13px;border-radius:11px;border:2px solid #D1DCE8;background:#F0F4F8;font-size:14px;font-weight:600;color:#8899AA;text-align:center;width:100%}.rbtn.on{background:#1F3864;border-color:#1F3864;color:#fff}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.kbtn{padding:9px 4px;border-radius:11px;border:2px solid #D1DCE8;background:#F0F4F8;font-size:10px;font-weight:600;color:#8899AA;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}.em{font-size:19px}.kbtn.on{border-color:#2E5FA3;background:#DEEAF1;color:#1F3864}.sbtn{margin:4px 16px 8px;background:linear-gradient(135deg,#1E8449,#16a34a);color:#fff;border:none;border-radius:15px;padding:17px;font-size:17px;font-weight:700;width:calc(100% - 32px);font-family:inherit}.toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%) translateY(90px);background:#1F3864;color:#fff;padding:13px 22px;border-radius:22px;font-size:14px;font-weight:600;transition:transform .28s,opacity .28s;opacity:0;z-index:999}.toast.show{transform:translateX(-50%) translateY(0);opacity:1}.hbox{margin:0 16px 20px;background:#fff;border-radius:14px;overflow:hidden;display:none}.hhdr{padding:10px 14px;background:#F0F4F8;font-size:10px;font-weight:700;color:#8899AA;text-transform:uppercase;display:flex;justify-content:space-between}.hhdr button{font-size:11px;color:#C0392B;background:none;border:none;font-weight:600}.hitem{padding:10px 14px;border-top:1px solid #D1DCE8;display:flex;justify-content:space-between}.dn{font-size:13px;font-weight:500}.dc{font-size:11px;color:#8899AA}.dv{color:#C0392B;font-weight:700;font-size:13px}</style></head><body><div class="hdr"><h1>💰 Lançar Despesa</h1><button class="ubtn" id="ubtn" onclick="trocaU()">👤 Heber</button></div><div class="card"><div><span class="lbl">📝 Descrição</span><input type="text" id="desc" placeholder="Ex: Supermercado Reis" autocomplete="off"></div><div><span class="lbl">💵 Valor (R$)</span><input type="number" id="val" class="vinput" placeholder="0,00" step="0.01" min="0" inputmode="decimal"></div><div><span class="lbl">💳 Conta</span><div class="row2"><button class="rbtn on" id="bC" onclick="sCt('Cartão de Crédito')">💳 Cartão</button><button class="rbtn" id="bD" onclick="sCt('Conta Corrente')">💵 Dinheiro</button></div></div><div><span class="lbl">🏷️ Categoria</span><div class="grid3"><button class="kbtn on" onclick="sK(this,'Alimentação')"><span class="em">🛒</span>Alimentação</button><button class="kbtn" onclick="sK(this,'Saúde')"><span class="em">💊</span>Saúde</button><button class="kbtn" onclick="sK(this,'Transporte')"><span class="em">🚗</span>Transporte</button><button class="kbtn" onclick="sK(this,'Moradia')"><span class="em">🏠</span>Moradia</button><button class="kbtn" onclick="sK(this,'Lazer')"><span class="em">🎬</span>Lazer</button><button class="kbtn" onclick="sK(this,'Pensão Al.')"><span class="em">👨‍👧</span>Pensão</button><button class="kbtn" onclick="sK(this,'Despesas Pessoais')"><span class="em">🛍️</span>Pessoais</button><button class="kbtn" onclick="sK(this,'Diversos')"><span class="em">📌</span>Diversos</button><button class="kbtn" onclick="sK(this,'Outros')"><span class="em">📂</span>Outros</button></div></div></div><button class="sbtn" onclick="salvar()">✅ Salvar Lançamento</button><div class="hbox" id="hbox"><div class="hhdr"><span>Hoje</span><button onclick="limpar()">Limpar</button></div><div id="hl"></div></div><div class="toast" id="toast"></div><script>var u=localStorage.getItem('usr')||'Heber',ct='Cartão de Crédito',ck='Alimentação';document.getElementById('ubtn').textContent='👤 '+u;function trocaU(){u=u==='Heber'?'Josiane':'Heber';localStorage.setItem('usr',u);document.getElementById('ubtn').textContent='👤 '+u;tk('Usuário: '+u)}function sCt(v){ct=v;document.getElementById('bC').className='rbtn'+(v==='Cartão de Crédito'?' on':'');document.getElementById('bD').className='rbtn'+(v==='Conta Corrente'?' on':'')}function sK(b,v){ck=v;document.querySelectorAll('.kbtn').forEach(function(x){x.className='kbtn'});b.className='kbtn on'}function pd(n){return n<10?'0'+n:''+n}function salvar(){var d=document.getElementById('desc').value.trim();var v=parseFloat(document.getElementById('val').value);if(!d){tk('⚠️ Informe a descrição');return}if(!v||v<=0){tk('⚠️ Informe o valor');return}var now=new Date();var dt=pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();var item={dt:dt,d:d,cat:ck,v:-Math.abs(v),conta:ct,u:u};var h=JSON.parse(localStorage.getItem('hist')||'[]');h.unshift(item);localStorage.setItem('hist',JSON.stringify(h));var csv='Data,Descrição,Categoria,Valor (R$),Tipo,Fixo/Variável,Conta,Usuário\n'+h.map(function(x){return[x.dt,'"'+x.d+'"',x.cat,x.v,'Despesa','Variável',x.conta,x.u].join(',')}).join('\n');localStorage.setItem('csv',csv);tk('✅ '+d+' R$ '+v.toFixed(2));aH();lF()}function aH(){var h=JSON.parse(localStorage.getItem('hist')||'[]');var box=document.getElementById('hbox');if(!h.length){box.style.display='none';return}var now=new Date();var hj=pd(now.getDate())+'/'+pd(now.getMonth()+1)+'/'+now.getFullYear();var dh=h.filter(function(x){return x.dt===hj});if(!dh.length){box.style.display='none';return}box.style.display='block';document.getElementById('hl').innerHTML=dh.slice(0,5).map(function(x){return'<div class="hitem"><div><div class="dn">'+x.d+'</div><div class="dc">'+x.cat+' '+(x.conta==='Cartão de Crédito'?'💳':'💵')+' '+x.u+'</div></div><div class="dv">R$ '+Math.abs(x.v).toFixed(2)+'</div></div>'}).join('')}function limpar(){localStorage.removeItem('hist');localStorage.removeItem('csv');document.getElementById('hbox').style.display='none';tk('Limpo')}function lF(){document.getElementById('desc').value='';document.getElementById('val').value='';sCt('Cartão de Crédito');document.querySelectorAll('.kbtn').forEach(function(x){x.className='kbtn'});document.querySelectorAll('.kbtn')[0].className='kbtn on';ck='Alimentação'}function tk(m){var t=document.getElementById('toast');t.textContent=m;t.className='toast show';setTimeout(function(){t.className='toast'},2800)}aH();</script></body></html>`;
-await wv.loadHTML(html);
-await wv.present(false);
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="💰 Despesa">
+<title>Lançar Despesa</title>
+<style>
+  :root {
+    --azul: #1F3864;
+    --azul-med: #2E5FA3;
+    --azul-claro: #DEEAF1;
+    --verde: #1E8449;
+    --vermelho: #C0392B;
+    --laranja: #E67E22;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --texto: #1a1a2e;
+    --suave: #8899AA;
+    --borda: #D1DCE8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, 'SF Pro Display', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    display: flex; flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--azul);
+    padding: 52px 20px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header h1 { color: white; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .header .usuario-badge {
+    background: rgba(255,255,255,0.15);
+    color: white; border-radius: 20px;
+    padding: 6px 14px; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background .2s;
+  }
+  .header .usuario-badge:active { background: rgba(255,255,255,0.3); }
+
+  /* ── Botão voz principal ── */
+  .voz-area {
+    padding: 28px 20px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+
+  .btn-voz {
+    width: 88px; height: 88px; border-radius: 50%;
+    background: linear-gradient(145deg, #E53E3E, #C0392B);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 24px rgba(192,57,43,0.4), 0 2px 6px rgba(0,0,0,0.15);
+    transition: transform .15s, box-shadow .15s;
+    -webkit-appearance: none;
+    position: relative; overflow: hidden;
+  }
+  .btn-voz:active { transform: scale(0.93); box-shadow: 0 3px 12px rgba(192,57,43,0.3); }
+  .btn-voz svg { width: 36px; height: 36px; fill: white; }
+  .btn-voz.gravando {
+    background: linear-gradient(145deg, #ff6b6b, #E53E3E);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 6px 24px rgba(192,57,43,0.4), 0 0 0 0 rgba(192,57,43,0.4); }
+    50% { box-shadow: 0 6px 24px rgba(192,57,43,0.4), 0 0 0 16px rgba(192,57,43,0); }
+  }
+
+  .voz-instrucao {
+    font-size: 13px; color: var(--suave); text-align: center; line-height: 1.5;
+  }
+  .voz-instrucao strong { color: var(--azul-med); }
+
+  .voz-resultado {
+    width: 100%; background: var(--card);
+    border: 2px solid var(--azul-claro);
+    border-radius: 14px; padding: 14px 16px;
+    font-size: 15px; color: var(--texto); line-height: 1.5;
+    min-height: 52px; display: none;
+    font-style: italic;
+  }
+  .voz-resultado.visivel { display: block; }
+
+  /* ── Formulário ── */
+  .form-card {
+    margin: 0 16px; background: var(--card);
+    border-radius: 20px; padding: 20px;
+    box-shadow: 0 2px 16px rgba(31,56,100,0.08);
+    display: flex; flex-direction: column; gap: 16px;
+  }
+
+  .campo { display: flex; flex-direction: column; gap: 6px; }
+  .campo label {
+    font-size: 11px; font-weight: 700; color: var(--suave);
+    text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  .campo input, .campo select {
+    background: var(--bg); border: 2px solid var(--borda);
+    border-radius: 12px; padding: 13px 14px;
+    font-size: 16px; color: var(--texto);
+    font-family: inherit; outline: none;
+    transition: border-color .2s;
+    -webkit-appearance: none; appearance: none;
+    width: 100%;
+  }
+  .campo input:focus, .campo select:focus { border-color: var(--azul-med); }
+
+  /* Valor destaque */
+  .campo.valor input {
+    font-size: 26px; font-weight: 700; color: var(--vermelho);
+    letter-spacing: -0.5px; text-align: center;
+  }
+
+  /* Toggle conta */
+  .toggle-conta {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .toggle-btn {
+    padding: 12px; border-radius: 12px; border: 2px solid var(--borda);
+    background: var(--bg); font-size: 14px; font-weight: 600;
+    color: var(--suave); cursor: pointer; text-align: center;
+    transition: all .2s; -webkit-appearance: none;
+  }
+  .toggle-btn.ativo {
+    background: var(--azul); border-color: var(--azul);
+    color: white; box-shadow: 0 3px 10px rgba(31,56,100,0.25);
+  }
+  .toggle-btn:active { transform: scale(0.97); }
+
+  /* Grid categorias */
+  .categorias-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .cat-btn {
+    padding: 10px 6px; border-radius: 12px; border: 2px solid var(--borda);
+    background: var(--bg); font-size: 12px; font-weight: 600;
+    color: var(--suave); cursor: pointer; text-align: center;
+    transition: all .2s; -webkit-appearance: none;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .cat-btn span.emoji { font-size: 20px; }
+  .cat-btn.ativo {
+    border-color: var(--azul-med); background: var(--azul-claro);
+    color: var(--azul);
+  }
+  .cat-btn:active { transform: scale(0.95); }
+
+  /* Botão salvar */
+  .btn-salvar {
+    margin: 16px 16px 32px;
+    background: linear-gradient(135deg, var(--verde), #16a34a);
+    color: white; border: none; border-radius: 16px;
+    padding: 18px; font-size: 17px; font-weight: 700;
+    cursor: pointer; width: calc(100% - 32px);
+    box-shadow: 0 4px 16px rgba(30,132,73,0.35);
+    transition: transform .15s, box-shadow .15s;
+    font-family: inherit; letter-spacing: -0.3px;
+  }
+  .btn-salvar:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(30,132,73,0.25); }
+  .btn-salvar:disabled { background: #ccc; box-shadow: none; }
+
+  /* Toast de confirmação */
+  .toast {
+    position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--azul); color: white;
+    padding: 14px 24px; border-radius: 24px;
+    font-size: 15px; font-weight: 600;
+    box-shadow: 0 8px 32px rgba(31,56,100,0.4);
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+    opacity: 0; white-space: nowrap; z-index: 999;
+  }
+  .toast.visivel { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* Histórico mini */
+  .historico {
+    margin: 0 16px 16px; background: var(--card);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(31,56,100,0.06);
+  }
+  .historico-header {
+    padding: 12px 16px; background: var(--bg);
+    font-size: 11px; font-weight: 700; color: var(--suave);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .historico-header button {
+    font-size: 11px; color: var(--vermelho); background: none;
+    border: none; cursor: pointer; font-weight: 600;
+  }
+  .historico-item {
+    padding: 11px 16px; border-top: 1px solid var(--borda);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px;
+  }
+  .historico-item .desc { color: var(--texto); font-weight: 500; max-width: 60%; }
+  .historico-item .cat  { font-size: 11px; color: var(--suave); }
+  .historico-item .val  { color: var(--vermelho); font-weight: 700; }
+
+  .divisor { height: 1px; background: var(--borda); margin: 0 16px 16px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>💰 Lançar Despesa</h1>
+  <div class="usuario-badge" id="usuarioBadge" onclick="trocarUsuario()">👤 Heber</div>
+</div>
+
+<!-- Área de voz -->
+<div class="voz-area">
+  <button class="btn-voz" id="btnVoz" onclick="iniciarVoz()">
+    <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 013 3v6a3 3 0 01-6 0V5a3 3 0 013-3zm-7 9a7 7 0 0014 0h-2a5 5 0 01-10 0H5zm7 9v-2a7 7 0 007-7h-2a5 5 0 01-10 0H5a7 7 0 007 7v2z"/></svg>
+  </button>
+  <div class="voz-instrucao">
+    Fale: <strong>"Descrição, valor, cartão/dinheiro, categoria"</strong><br>
+    Ex: <em>"Supermercado Reis, cento e oitenta, cartão, alimentação"</em>
+  </div>
+  <div class="voz-resultado" id="vozResultado"></div>
+</div>
+
+<!-- Formulário -->
+<div class="form-card">
+
+  <div class="campo">
+    <label>📝 Descrição</label>
+    <input type="text" id="descricao" placeholder="Ex: Supermercado Reis" autocomplete="off">
+  </div>
+
+  <div class="campo valor">
+    <label>💵 Valor (R$)</label>
+    <input type="number" id="valor" placeholder="0,00" step="0.01" min="0" inputmode="decimal">
+  </div>
+
+  <div class="campo">
+    <label>💳 Conta</label>
+    <div class="toggle-conta">
+      <button class="toggle-btn ativo" id="btnCartao" onclick="setContaTipo('cartao')">💳 Cartão</button>
+      <button class="toggle-btn"       id="btnDinheiro" onclick="setContaTipo('dinheiro')">💵 Dinheiro</button>
+    </div>
+  </div>
+
+  <div class="campo">
+    <label>🏷️ Categoria</label>
+    <div class="categorias-grid">
+      <button class="cat-btn ativo" data-cat="Alimentação"  onclick="setCat(this)"><span class="emoji">🛒</span>Alimentação</button>
+      <button class="cat-btn"       data-cat="Saúde"        onclick="setCat(this)"><span class="emoji">💊</span>Saúde</button>
+      <button class="cat-btn"       data-cat="Transporte"   onclick="setCat(this)"><span class="emoji">🚗</span>Transporte</button>
+      <button class="cat-btn"       data-cat="Moradia"      onclick="setCat(this)"><span class="emoji">🏠</span>Moradia</button>
+      <button class="cat-btn"       data-cat="Lazer"        onclick="setCat(this)"><span class="emoji">🎬</span>Lazer</button>
+      <button class="cat-btn"       data-cat="Educação"     onclick="setCat(this)"><span class="emoji">📚</span>Educação</button>
+      <button class="cat-btn"       data-cat="Investimentos" onclick="setCat(this)"><span class="emoji">📈</span>Invest.</button>
+      <button class="cat-btn"       data-cat="Receita"      onclick="setCat(this)"><span class="emoji">💰</span>Receita</button>
+      <button class="cat-btn"       data-cat="Outros"       onclick="setCat(this)"><span class="emoji">📌</span>Outros</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Botão salvar -->
+<button class="btn-salvar" id="btnSalvar" onclick="salvar()">✅ Salvar Lançamento</button>
+
+<!-- Histórico -->
+<div class="historico" id="historicoBox" style="display:none">
+  <div class="historico-header">
+    <span>Lançamentos do dia</span>
+    <button onclick="limparHistorico()">Limpar</button>
+  </div>
+  <div id="historicoLista"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Estado ───────────────────────────────────────────────────────────────
+let usuario = localStorage.getItem('usuario') || 'Heber';
+let contaTipo = 'cartao';
+let categoriaSelecionada = 'Alimentação';
+let reconhecimento = null;
+let gravando = false;
+
+document.getElementById('usuarioBadge').textContent = '👤 ' + usuario;
+
+// ── Troca usuário ────────────────────────────────────────────────────────
+function trocarUsuario() {
+  usuario = usuario === 'Heber' ? 'Josiane' : 'Heber';
+  localStorage.setItem('usuario', usuario);
+  document.getElementById('usuarioBadge').textContent = '👤 ' + usuario;
+  mostrarToast('Usuário: ' + usuario);
+}
+
+// ── Conta ────────────────────────────────────────────────────────────────
+function setContaTipo(tipo) {
+  contaTipo = tipo;
+  document.getElementById('btnCartao').classList.toggle('ativo', tipo === 'cartao');
+  document.getElementById('btnDinheiro').classList.toggle('ativo', tipo === 'dinheiro');
+}
+
+// ── Categoria ────────────────────────────────────────────────────────────
+function setCat(btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  categoriaSelecionada = btn.dataset.cat;
+}
+
+// ── Reconhecimento de voz ─────────────────────────────────────────────────
+function iniciarVoz() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    mostrarToast('⚠️ Use Safari no iPhone para reconhecimento de voz');
+    return;
+  }
+  if (gravando) {
+    if (reconhecimento) reconhecimento.stop();
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  reconhecimento = new SR();
+  reconhecimento.lang = 'pt-BR';
+  reconhecimento.continuous = false;
+  reconhecimento.interimResults = false;
+  reconhecimento.maxAlternatives = 1;
+
+  gravando = true;
+  document.getElementById('btnVoz').classList.add('gravando');
+
+  reconhecimento.onresult = (e) => {
+    const texto = e.results[0][0].transcript;
+    document.getElementById('vozResultado').textContent = '🎤 "' + texto + '"';
+    document.getElementById('vozResultado').classList.add('visivel');
+    parsearVoz(texto);
+  };
+
+  reconhecimento.onerror = (e) => {
+    mostrarToast('❌ Erro: ' + e.error);
+    pararGravacao();
+  };
+
+  reconhecimento.onend = () => pararGravacao();
+  reconhecimento.start();
+}
+
+function pararGravacao() {
+  gravando = false;
+  document.getElementById('btnVoz').classList.remove('gravando');
+}
+
+// ── Parser de voz ─────────────────────────────────────────────────────────
+function parsearVoz(texto) {
+  var t = texto.toLowerCase().trim();
+  t = t.replace(/[;]/g, ',');
+  var partes = t.split(',').map(s => s.trim()).filter(s => s.length > 0);
+
+  // Descrição
+  if (partes[0]) {
+    var desc = partes[0].replace(/\b\w/g, c => c.toUpperCase());
+    document.getElementById('descricao').value = desc;
+  }
+
+  // Valor — converte por extenso também
+  if (partes[1]) {
+    var vStr = partes[1];
+    // Tenta converter valor por extenso
+    vStr = converterExtenso(vStr);
+    vStr = vStr.replace(/[^\d,\.]/g, '').replace(',', '.');
+    var v = parseFloat(vStr);
+    if (!isNaN(v) && v > 0) document.getElementById('valor').value = v.toFixed(2);
+  }
+
+  // Conta
+  if (partes[2]) {
+    var c = partes[2];
+    if (c.includes('dinheiro') || c.includes('débito') || c.includes('debito') || c.includes('espécie')) {
+      setContaTipo('dinheiro');
+    } else {
+      setContaTipo('cartao');
+    }
+  }
+
+  // Categoria
+  if (partes[3]) {
+    var catStr = partes[3];
+    var catMap = {
+      'aliment': 'Alimentação', 'supermercado': 'Alimentação', 'mercado': 'Alimentação',
+      'restaurante': 'Alimentação', 'ifood': 'Alimentação', 'delivery': 'Alimentação',
+      'saúde': 'Saúde', 'saude': 'Saúde', 'farmá': 'Saúde', 'farma': 'Saúde', 'médico': 'Saúde', 'medico': 'Saúde', 'academia': 'Saúde',
+      'transporte': 'Transporte', 'combustí': 'Transporte', 'combusti': 'Transporte', 'uber': 'Transporte', 'posto': 'Transporte',
+      'moradia': 'Moradia', 'aluguel': 'Moradia', 'energia': 'Moradia', 'internet': 'Moradia',
+      'lazer': 'Lazer', 'netflix': 'Lazer', 'viagem': 'Lazer',
+      'educaç': 'Educação', 'educac': 'Educação', 'escola': 'Educação', 'curso': 'Educação',
+      'invest': 'Investimentos',
+      'receita': 'Receita', 'salário': 'Receita', 'salario': 'Receita',
+      'outros': 'Outros',
+    };
+    for (var k in catMap) {
+      if (catStr.includes(k)) {
+        var catAlvo = catMap[k];
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+          if (btn.dataset.cat === catAlvo) {
+            setCat(btn);
+          }
+        });
+        break;
+      }
+    }
+  } else {
+    // Inferir da descrição
+    inferirCategoria(document.getElementById('descricao').value.toLowerCase());
+  }
+}
+
+function converterExtenso(texto) {
+  var mapa = {
+    'zero': '0', 'um': '1', 'uma': '1', 'dois': '2', 'duas': '2', 'três': '3', 'tres': '3',
+    'quatro': '4', 'cinco': '5', 'seis': '6', 'sete': '7', 'oito': '8', 'nove': '9',
+    'dez': '10', 'onze': '11', 'doze': '12', 'treze': '13', 'quatorze': '14', 'catorze': '14',
+    'quinze': '15', 'dezesseis': '16', 'dezessete': '17', 'dezoito': '18', 'dezenove': '19',
+    'vinte': '20', 'trinta': '30', 'quarenta': '40', 'cinquenta': '50',
+    'sessenta': '60', 'setenta': '70', 'oitenta': '80', 'noventa': '90',
+    'cem': '100', 'cento': '100', 'duzentos': '200', 'duzentas': '200',
+    'trezentos': '300', 'quatrocentos': '400', 'quinhentos': '500',
+    'seiscentos': '600', 'setecentos': '700', 'oitocentos': '800', 'novecentos': '900',
+    'mil': '1000',
+  };
+  var t = texto.toLowerCase().trim();
+  for (var palavra in mapa) {
+    if (t === palavra) return mapa[palavra];
+  }
+  // Tenta composto: "cento e oitenta" → 180
+  var palavras = t.split(/\s+e?\s*/);
+  var total = 0;
+  for (var p of palavras) {
+    if (mapa[p]) total += parseInt(mapa[p]);
+  }
+  if (total > 0) return String(total);
+  return texto;
+}
+
+function inferirCategoria(desc) {
+  var inf = {
+    'supermercado': 'Alimentação', 'mercado': 'Alimentação', 'padaria': 'Alimentação',
+    'farmácia': 'Saúde', 'farmacia': 'Saúde', 'drogaria': 'Saúde', 'drogasil': 'Saúde',
+    'posto': 'Transporte', 'uber': 'Transporte',
+    'netflix': 'Lazer', 'cinema': 'Lazer',
+    'escola': 'Educação',
+    'energia': 'Moradia', 'internet': 'Moradia',
+  };
+  for (var k in inf) {
+    if (desc.includes(k)) {
+      var alvo = inf[k];
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === alvo) setCat(btn);
+      });
+      return;
+    }
+  }
+}
+
+// ── Salvar ───────────────────────────────────────────────────────────────
+function salvar() {
+  var desc  = document.getElementById('descricao').value.trim();
+  var valor = parseFloat(document.getElementById('valor').value);
+  if (!desc)           { mostrarToast('⚠️ Informe a descrição'); return; }
+  if (!valor || valor <= 0) { mostrarToast('⚠️ Informe o valor'); return; }
+
+  var conta = contaTipo === 'cartao' ? 'Cartão de Crédito' : 'Conta Corrente';
+  var tipo  = categoriaSelecionada === 'Receita' ? 'Receita' : 'Despesa';
+  var valorFinal = tipo === 'Despesa' ? -valor : valor;
+
+  var now  = new Date();
+  var data = pad(now.getDate()) + '/' + pad(now.getMonth()+1) + '/' + now.getFullYear();
+  var hora = pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+  var linha = {
+    data, hora, descricao: desc,
+    categoria: categoriaSelecionada,
+    valor: valorFinal,
+    conta, usuario,
+    tipo,
+    fixoVariavel: tipo === 'Despesa' ? 'Variável' : '—',
+  };
+
+  // Salva no localStorage
+  var historico = JSON.parse(localStorage.getItem('lancamentos') || '[]');
+  historico.unshift(linha);
+  localStorage.setItem('lancamentos', JSON.stringify(historico));
+
+  // Gera CSV acumulado
+  gerarCSV(historico);
+
+  // UI feedback
+  mostrarToast('✅ Salvo! ' + desc + ' R$ ' + valor.toFixed(2));
+  atualizarHistorico();
+  limparFormulario();
+}
+
+function pad(n) { return String(n).padStart(2,'0'); }
+
+// ── Gera CSV para download / importação ──────────────────────────────────
+function gerarCSV(historico) {
+  var header = 'Data,Hora,Descrição,Categoria,Valor (R$),Tipo,Fixo/Variável,Conta,Usuário\n';
+  var linhas = historico.map(l =>
+    [l.data, l.hora,
+     '"' + (l.descricao||'').replace(/"/g,'""') + '"',
+     l.categoria, l.valor, l.tipo, l.fixoVariavel,
+     l.conta, l.usuario
+    ].join(',')
+  ).join('\n');
+  localStorage.setItem('csv_atual', header + linhas);
+}
+
+// ── Download CSV ─────────────────────────────────────────────────────────
+function downloadCSV() {
+  var csv = localStorage.getItem('csv_atual') || '';
+  if (!csv) { mostrarToast('Nenhum lançamento ainda'); return; }
+  var blob = new Blob(['\uFEFF' + csv], {type: 'text/csv;charset=utf-8;'});
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  var now  = new Date();
+  a.href = url;
+  a.download = 'lancamentos_' + now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  mostrarToast('📥 CSV baixado!');
+}
+
+// ── Histórico ─────────────────────────────────────────────────────────────
+function atualizarHistorico() {
+  var historico = JSON.parse(localStorage.getItem('lancamentos') || '[]');
+  var box  = document.getElementById('historicoBox');
+  var lista = document.getElementById('historicoLista');
+  if (historico.length === 0) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  var hoje = new Date();
+  var dataHoje = pad(hoje.getDate()) + '/' + pad(hoje.getMonth()+1) + '/' + hoje.getFullYear();
+  var deHoje = historico.filter(l => l.data === dataHoje);
+  lista.innerHTML = deHoje.slice(0,5).map(l => `
+    <div class="historico-item">
+      <div>
+        <div class="desc">${l.descricao}</div>
+        <div class="cat">${l.categoria} · ${l.conta === 'Cartão de Crédito' ? '💳' : '💵'} ${l.usuario}</div>
+      </div>
+      <div class="val">R$ ${Math.abs(l.valor).toFixed(2)}</div>
+    </div>
+  `).join('');
+}
+
+function limparHistorico() {
+  if (confirm('Limpar todos os lançamentos locais? (O CSV exportado não é afetado)')) {
+    localStorage.removeItem('lancamentos');
+    localStorage.removeItem('csv_atual');
+    document.getElementById('historicoBox').style.display = 'none';
+    mostrarToast('Histórico limpo');
+  }
+}
+
+function limparFormulario() {
+  document.getElementById('descricao').value = '';
+  document.getElementById('valor').value = '';
+  document.getElementById('vozResultado').classList.remove('visivel');
+  document.getElementById('vozResultado').textContent = '';
+  setContaTipo('cartao');
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('ativo'));
+  document.querySelector('[data-cat="Alimentação"]').classList.add('ativo');
+  categoriaSelecionada = 'Alimentação';
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────
+function mostrarToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visivel');
+  setTimeout(() => t.classList.remove('visivel'), 2800);
+}
+
+// ── Adiciona botão de download no header ─────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  var header = document.querySelector('.header');
+  var btnDL = document.createElement('button');
+  btnDL.textContent = '⬇️';
+  btnDL.title = 'Baixar CSV';
+  btnDL.style.cssText = 'background:rgba(255,255,255,0.15);border:none;border-radius:50%;width:38px;height:38px;font-size:18px;cursor:pointer;';
+  btnDL.onclick = downloadCSV;
+  header.appendChild(btnDL);
+  atualizarHistorico();
+});
+</script>
+
+</body>
+</html>
